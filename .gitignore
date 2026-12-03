@@ -1,2 +1,16 @@
+# Python
 __pycache__/
 .pytest_cache/
+
+# Environment files
+.env
+.env.*
+
+# Allow the example environment file
+!.env.example
+
+# Database backups
+backup.sql
+
+# Kubernetes credentials
+k8s/secret.yaml

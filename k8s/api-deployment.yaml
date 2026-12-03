@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: recipes-api
+  namespace: fastapi-demo
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: recipes-api
+  template:
+    metadata:
+      labels:
+        app: recipes-api
+    spec:
+      containers:
+        - name: api
+          image: recipes-api:v1
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+          env:
+            - name: DATABASE_URL
+              valueFrom:
+                secretKeyRef:
+                  name: db-credentials
+                  key: database-url
