@@ -1,9 +1,9 @@
 import os
-from typing import Annotated, Literal
+from typing import Literal
+
 import psycopg
 from psycopg.rows import class_row
 from pydantic import BaseModel, Field
-
 
 Cuisine = Literal["Italian", "French", "Japanese", "Mexican", "Other"]
 
@@ -18,11 +18,16 @@ class RecipeBase(BaseModel):
 class Recipe(RecipeBase):
     id: int
 
+
 os.environ["DATABASE_URL"] = "postgresql://user:password123@localhost:5432/recipes"
 
+
 def connect():
-    return psycopg.connect("postgresql://user:password123@localhost:5432/recipes", 
-                           row_factory=class_row(Recipe))
+    return psycopg.connect(
+        "postgresql://user:password123@localhost:5432/recipes",
+        row_factory=class_row(Recipe),
+    )
+
 
 # @app.get("/recipes/{recipe_id}", response_model=Recipe)
 # def get_recipe(recipe_id: int):
@@ -34,7 +39,8 @@ def connect():
 #         raise HTTPException(status_code=404, detail="Recipe not found")
 #     return recipe
 
-def optional_filters(cuisine, is_vegetarian):# Optional filters
+
+def optional_filters(cuisine, is_vegetarian):  # Optional filters
     with connect() as conn:
         sql, params = "SELECT * FROM recipe WHERE TRUE", []
         if cuisine:
@@ -47,17 +53,22 @@ def optional_filters(cuisine, is_vegetarian):# Optional filters
         print(psycopg.ClientCursor(conn).mogrify(sql, params))
         lines = conn.execute(sql, params).fetchall()
         return lines
-    
+
+
 optional_filters("Italian", True)
 
 
-def optional_fstring_filters(cuisine, is_vegetarian):# Optional filters
+def optional_fstring_filters(cuisine, is_vegetarian):  # Optional filters
     with connect() as conn:
         cuisine_filter = f" AND cuisine = '{cuisine}'"  # SQL strings need single quotes
         veg_filter = f" AND is_vegetarian = {str(is_vegetarian).lower()}"
-        sql, params = f"SELECT * FROM recipe WHERE TRUE {cuisine_filter if cuisine else ''} {veg_filter if is_vegetarian is not None else ''}", []
+        sql, params = (
+            f"SELECT * FROM recipe WHERE TRUE {cuisine_filter if cuisine else ''} {veg_filter if is_vegetarian is not None else ''}",
+            [],
+        )
         print(sql)
         lines = conn.execute(sql, params).fetchall()
         return lines
-    
+
+
 optional_fstring_filters("Italian", None)

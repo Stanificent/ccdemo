@@ -55,7 +55,6 @@ def get_recipes(
         return conn.execute(sql, params).fetchall()
 
 
-
 @app.get("/recipes/{recipe_id}", response_model=Recipe)
 def get_recipe(recipe_id: int):
     with connect() as conn:
@@ -69,23 +68,15 @@ def get_recipe(recipe_id: int):
     return recipe
 
 
-
-
-
-
 @app.post("/recipes", response_model=Recipe, status_code=201)
 def create_recipe(recipe: RecipeCreate):
     with connect() as conn:
         existing_recipe = conn.execute(
-            "SELECT * FROM recipe WHERE name = %s",
-            (recipe.name,)
+            "SELECT * FROM recipe WHERE name = %s", (recipe.name,)
         ).fetchone()
 
         if existing_recipe is not None:
-            raise HTTPException(
-                status_code=409,
-                detail="Recipe already exists"
-            )
+            raise HTTPException(status_code=409, detail="Recipe already exists")
 
         return conn.execute(
             "INSERT INTO recipe (name, cuisine, preparation_time, is_vegetarian) "
@@ -93,8 +84,6 @@ def create_recipe(recipe: RecipeCreate):
             "RETURNING *",
             recipe.model_dump(),
         ).fetchone()
-
-
 
 
 @app.put("/recipes/{recipe_id}", response_model=Recipe)
@@ -113,8 +102,7 @@ def update_recipe(recipe_id: int, recipe: RecipeCreate):
     return updated_recipe
 
 
-
-@app.delete("/recipes/{recipe_id}", response_model=Recipe)
+@app.delete("/recipes/{recipe_id}", status_code=204)
 def delete_recipe(recipe_id: int):
     with connect() as conn:
         deleted_recipe = conn.execute(
@@ -124,5 +112,3 @@ def delete_recipe(recipe_id: int):
 
     if deleted_recipe is None:
         raise HTTPException(status_code=404, detail="Recipe not found")
-
-    return deleted_recipe

@@ -1,5 +1,5 @@
 import os
-from typing import Optional
+
 from sqlmodel import Field, Session, SQLModel, create_engine, select
 
 DATABASE_URL = os.environ["DATABASE_URL"]
@@ -8,7 +8,7 @@ engine = create_engine(DATABASE_URL)
 
 
 class Recipe(SQLModel, table=True):
-    id: Optional[int] = Field(default=None, primary_key=True)
+    id: int | None = Field(default=None, primary_key=True)
     name: str
     cuisine: str
     preparation_time: int

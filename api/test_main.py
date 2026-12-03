@@ -3,7 +3,6 @@ import os
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
-
 from main import app
 
 CARBONARA = {
